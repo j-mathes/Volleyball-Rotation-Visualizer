@@ -499,14 +499,16 @@ async function snapAllToZonePositions(duration = 600) {
 
 function refreshLiberoButtonLabel() {
   if (awaitingSelection) {
-    liberoSwapBtn.textContent = 'Select a back-row player…';
+    liberoSwapBtn.textContent = 'Select Player';
+    liberoSwapBtn.title = 'Select a back-row player';
+  } else if (liberoState.replacedRole) {
+    const label = playerLabels[liberoState.replacedRole];
+    liberoSwapBtn.textContent = `Swap Lib (${label})`;
+    liberoSwapBtn.title = `Swap Out Libero (for ${label})`;
   } else {
-    liberoSwapBtn.textContent = liberoState.replacedRole
-      ? `Swap Out Libero (for ${playerLabels[liberoState.replacedRole]})`
-      : 'Swap In Libero';
+    liberoSwapBtn.textContent = 'Swap In Libero';
+    liberoSwapBtn.title = 'Swap In Libero';
   }
-  // The button truncates with an ellipsis at this width - title shows the full text on hover.
-  liberoSwapBtn.title = liberoSwapBtn.textContent;
 }
 
 // Highlights (or un-highlights) the current back-row players as valid

@@ -102,11 +102,11 @@ h1 {
 }
 
 /* Fixed (not max) width regardless of the dynamic label text ("Swap In
-   Libero" / "Select a back-row player..." / "Swap Out Libero (for X)") -
-   a max-width alone still let the row's total content width change (and
-   therefore wrap differently) between the short and long variants. */
+   Libero" / "Select Player" / "Swap Lib (X)") - a max-width alone still
+   let the row's total content width change (and therefore wrap
+   differently) between the short and long variants. */
 #liberoSwapBtn {
-  width: 210px;
+  width: 130px;
   flex: 0 0 auto;
   white-space: nowrap;
   overflow: hidden;
