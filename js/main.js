@@ -72,6 +72,7 @@ const qmRotateCcwBtn = document.getElementById('qmRotateCcw');
 const qmResetToBaseBtn = document.getElementById('qmResetToBase');
 const qmSwapLiberoBtn = document.getElementById('qmSwapLibero');
 const indicatorGuidesEl = document.getElementById('indicatorGuides');
+const indicatorOverlapRulesetEl = document.getElementById('indicatorOverlapRuleset');
 const indicatorLinksEl = document.getElementById('indicatorLinks');
 const indicatorClampEl = document.getElementById('indicatorClamp');
 const indicatorFrontRowLinkEl = document.getElementById('indicatorFrontRowLink');
@@ -669,6 +670,13 @@ function wirePlayerClickHandlers() {
 // moved out of the top bar - called at the end of every toggle function
 // below, independent of runOverlapCheck (toggleClamp doesn't always call
 // it).
+// The ruleset tag, unlike the chips below, is always shown: the rules
+// affect every overlap result whether or not any guide toggle is on.
+function refreshOverlapRulesetIndicator() {
+  indicatorOverlapRulesetEl.textContent = `Overlap: ${OVERLAP_RULESET_LABELS[getOverlapRuleset()]}`;
+}
+refreshOverlapRulesetIndicator();
+
 function refreshToggleIndicators() {
   indicatorGuidesEl.hidden = !guidesEnabled;
   indicatorLinksEl.hidden = !linksEnabled;
@@ -848,6 +856,7 @@ function applyOverlapRuleset(ruleset) {
   saveOverlapRuleset(ruleset);
   runOverlapCheck();
   refreshOverlapRulesetButtons();
+  refreshOverlapRulesetIndicator();
 }
 qmOverlapRulesetBtns.forEach((button) => {
   button.addEventListener('click', () => applyOverlapRuleset(button.dataset.overlapRuleset));
