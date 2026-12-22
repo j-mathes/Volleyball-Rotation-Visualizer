@@ -22,7 +22,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { COURT_SIZE, ATTACK_LINE_Y, BENCH_WIDTH, ZONE_POSITIONS } from './config.js';
+import { COURT_SIZE, ATTACK_LINE_Y, BENCH_WIDTH, BENCH_SLOT_GAP, ZONE_POSITIONS } from './config.js';
 import { getLineSettings } from './lineSettings.js';
 import { getFontSettings } from './fontSettings.js';
 import { getEffectSettings } from './effectSettings.js';
@@ -953,14 +953,15 @@ export function createCourtRenderer3D(mountEl, viewCubeWrapEl, initialCameraStat
 
   // Bench/Libero substitution area - a tinted strip running the depth of
   // OUR half only, immediately beside it on whichever side the "Bench
-  // Side" setting picks. Two distinct slots along its depth (near/far)
-  // mirror 2D's BENCH_POSITION_CLASSIC/BENCH_POSITION_REPLACED_CLASSIC -
-  // so the Libero and whichever role it replaced don't sit on top of
-  // each other while both are benched-adjacent.
+  // Side" setting picks. Two slots along its depth mirror 2D's
+  // BENCH_POSITION_CLASSIC/BENCH_POSITION_REPLACED_CLASSIC: the Libero
+  // toward the far (baseline) end, and the role it replaces just behind
+  // it, spaced past a large puck's diameter so the two never overlap
+  // while both are benched mid-swap.
   let benchSide = getBenchSide3D();
   let benchX = benchSide === 'left' ? -BENCH_WIDTH / 2 : COURT_SIZE + BENCH_WIDTH / 2;
-  const BENCH_SLOT_Z = COURT_SIZE * 0.35;
-  const BENCH_REPLACED_SLOT_Z = COURT_SIZE * 0.65;
+  const BENCH_SLOT_Z = COURT_SIZE * 0.65;
+  const BENCH_REPLACED_SLOT_Z = BENCH_SLOT_Z + BENCH_SLOT_GAP;
   const bench = new THREE.Mesh(
     new THREE.PlaneGeometry(BENCH_WIDTH, COURT_SIZE),
     new THREE.MeshStandardMaterial({

@@ -71,9 +71,11 @@ Setter and Opposite are opposite each other (3 zones apart: 1&4, 2&5,
 - UI flow: click "Swap In Libero" -> click a highlighted back-row player
   to complete the swap; click "Swap Out Libero" to reverse it.
 - Animations must never show 7 players on court at once: the outgoing
-  player fully leaves before the incoming one arrives, and the Libero and
-  the player it replaced each have their own bench slot (never share
-  coordinates - see `BENCH_POSITION` / `BENCH_POSITION_REPLACED` in
+  player fully leaves before the incoming one arrives. The Libero waits at
+  the sideline spot toward the baseline end of the bench, and the player
+  it replaced waits just behind it - spaced past the largest puck's
+  diameter so the two never overlap (see `BENCH_POSITION_CLASSIC` /
+  `BENCH_POSITION_REPLACED_CLASSIC` / `BENCH_SLOT_GAP` in
   [js/config.js](js/config.js)).
 - Manually dragging the benched player onto the court (which would create
   a 7th on-court body) highlights it red as a warning, without blocking

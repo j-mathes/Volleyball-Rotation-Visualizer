@@ -18,14 +18,19 @@ const BENCH_GAP_FROM_ATTACK_LINE = BENCH_WIDTH * 0.75;
 // viewBox's overall width (see setViewBox). Positioned the same distance
 // "behind" (further from the net than) the attack line - the net is at
 // y=0, so "away from the net" is toward increasing Y.
-export const BENCH_PANEL_HEIGHT_CLASSIC = 220;
+export const BENCH_PANEL_HEIGHT_CLASSIC = 330;
 export const BENCH_CENTER_CLASSIC = {
   x: -(SIDE_MARGIN + BENCH_WIDTH / 2),
   y: ATTACK_LINE_Y + BENCH_GAP_FROM_ATTACK_LINE + BENCH_PANEL_HEIGHT_CLASSIC / 2,
 };
-const CLASSIC_SLOT_GAP = 110;
-export const BENCH_POSITION_CLASSIC = { x: BENCH_CENTER_CLASSIC.x, y: BENCH_CENTER_CLASSIC.y - CLASSIC_SLOT_GAP / 2 };
-export const BENCH_POSITION_REPLACED_CLASSIC = { x: BENCH_CENTER_CLASSIC.x, y: BENCH_CENTER_CLASSIC.y + CLASSIC_SLOT_GAP / 2 };
+// The Libero waits at the panel's center, toward the baseline end of the
+// bench. The player it replaces waits just behind it - far enough (more
+// than the largest puck's diameter) that the two never overlap while
+// both are on the bench mid-swap, with the panel tall enough to still
+// contain it.
+export const BENCH_SLOT_GAP = 100;
+export const BENCH_POSITION_CLASSIC = { x: BENCH_CENTER_CLASSIC.x, y: BENCH_CENTER_CLASSIC.y };
+export const BENCH_POSITION_REPLACED_CLASSIC = { x: BENCH_CENTER_CLASSIC.x, y: BENCH_CENTER_CLASSIC.y + BENCH_SLOT_GAP };
 
 
 
