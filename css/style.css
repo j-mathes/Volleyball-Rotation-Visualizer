@@ -399,6 +399,17 @@ h1 {
 .quad-group[hidden] {
   display: none;
 }
+/* Buttons nested inside a group that qualify the button just above them
+   (the FIVB/USAV choice under Overlap Guides). Extra bottom margin on
+   top of the group's gap sets them apart from the unrelated toggles
+   below. */
+.quad-subgroup {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 5px;
+  margin-bottom: 7px;
+}
 .quad-tl .quad-group, .quad-bl .quad-group {
   align-items: flex-end;
 }
@@ -1409,11 +1420,15 @@ select {
   gap: 6px 12px;
 }
 .quad-menu.quad-sheet .quad-group,
+.quad-menu.quad-sheet .quad-subgroup,
 .quad-menu.quad-sheet #quadShortcutsList {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
+}
+.quad-menu.quad-sheet .quad-subgroup {
+  margin-bottom: 0;
 }
 .quad-menu.quad-sheet .shortcuts-list {
   flex-direction: row;
