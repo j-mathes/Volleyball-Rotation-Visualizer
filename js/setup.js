@@ -7,6 +7,7 @@ import { getFontSettings, saveFontSettings, resetFontSettings, applyFontSettings
 import { getEffectSettings, saveEffectSettings, resetEffectSettings, applyEffectSettings, EFFECT_SETTING_LABELS } from './effectSettings.js';
 import { getPlaylist, addPlaylistItem, removePlaylistItem, movePlaylistItem, clearPlaylist, getPlaylistDelay, setPlaylistDelay } from './playlist.js';
 import { getPuckSize, savePuckSize } from './puckSizeSettings.js';
+import { getOverlapRuleset, saveOverlapRuleset } from './overlapRuleSettings.js';
 import { getPlayerIcon, savePlayerIcon, getFootprintScale2D, saveFootprintScale2D, MIN_FOOTPRINT_SCALE, MAX_FOOTPRINT_SCALE, getLinkDotScale2D, saveLinkDotScale2D, MIN_LINK_DOT_SCALE, MAX_LINK_DOT_SCALE } from './playerIconSettings.js';
 import { getRememberCameraPosition3D, saveRememberCameraPosition3D } from './cameraMemorySettings.js';
 
@@ -516,6 +517,20 @@ puckSizeBtns.forEach((button) => {
   });
 });
 refreshPuckSizeButtons();
+
+const overlapRulesetBtns = document.querySelectorAll('button[data-overlap-ruleset]');
+function refreshOverlapRulesetButtons() {
+  const ruleset = getOverlapRuleset();
+  overlapRulesetBtns.forEach((button) => button.classList.toggle('active', button.dataset.overlapRuleset === ruleset));
+}
+overlapRulesetBtns.forEach((button) => {
+  button.addEventListener('click', () => {
+    saveOverlapRuleset(button.dataset.overlapRuleset);
+    refreshOverlapRulesetButtons();
+    showSaved();
+  });
+});
+refreshOverlapRulesetButtons();
 
 function refreshPlayerIconButtons() {
   const icon = getPlayerIcon();

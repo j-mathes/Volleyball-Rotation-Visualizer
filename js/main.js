@@ -12,6 +12,7 @@ import { applyEffectSettings } from './effectSettings.js';
 import { getPlaylist, getPlaylistDelay } from './playlist.js';
 import { getViewMode, saveViewMode } from './viewModeSettings.js';
 import { getBenchSide3D } from './benchSideSettings.js';
+import { getOverlapRuleset, saveOverlapRuleset, OVERLAP_RULESET_LABELS } from './overlapRuleSettings.js';
 import { getViewCubeSize3D } from './viewCubeSizeSettings.js';
 import { getLabelScaleMode3D } from './labelScaleSettings.js';
 import { getInvertPitch3D } from './firstPersonSettings.js';
@@ -58,6 +59,7 @@ const qmViewCubeSizeBtns = quadViewCameraSection.querySelectorAll('button[data-s
 const qmLabelScaleBtns = quadViewCameraSection.querySelectorAll('button[data-mode]');
 const qmPuckSizeBtns = quadViewCameraSection.querySelectorAll('button[data-puck-size]');
 const qmPlayerIconBtns = quadViewCameraSection.querySelectorAll('button[data-player-icon]');
+const qmOverlapRulesetBtns = quadViewCameraSection.querySelectorAll('button[data-overlap-ruleset]');
 const qmInvertPitchToggle = document.getElementById('qmInvertPitchToggle');
 const qmOverlapGuideToggle = document.getElementById('qmOverlapGuideToggle');
 const qmPlayerLinkToggle = document.getElementById('qmPlayerLinkToggle');
@@ -317,9 +319,10 @@ function runOverlapCheck() {
   renderer.clearLinkLines();
 
   const violationCount = summary.filter((entry) => !entry.ok).length;
+  const rulesetLabel = OVERLAP_RULESET_LABELS[getOverlapRuleset()];
   overlapResultsSummaryEl.textContent = violationCount === 0
-    ? 'Overlap Results — all legal'
-    : `Overlap Results — ${violationCount} violation${violationCount === 1 ? '' : 's'}`;
+    ? `Overlap Results (${rulesetLabel}) — all legal`
+    : `Overlap Results (${rulesetLabel}) — ${violationCount} violation${violationCount === 1 ? '' : 's'}`;
 
   Object.values(playersByRole).forEach((player) => {
     player.setOverlapping(false);
@@ -834,6 +837,22 @@ qmPuckSizeBtns.forEach((button) => {
   button.addEventListener('click', () => applyPuckSize(button.dataset.puckSize));
 });
 
+// Overlap ruleset (FIVB/USAV) - takes effect immediately: re-running the
+// overlap check redraws every status card, violation line and guide
+// using the newly selected rule.
+function refreshOverlapRulesetButtons() {
+  const ruleset = getOverlapRuleset();
+  qmOverlapRulesetBtns.forEach((button) => button.classList.toggle('active', button.dataset.overlapRuleset === ruleset));
+}
+function applyOverlapRuleset(ruleset) {
+  saveOverlapRuleset(ruleset);
+  runOverlapCheck();
+  refreshOverlapRulesetButtons();
+}
+qmOverlapRulesetBtns.forEach((button) => {
+  button.addEventListener('click', () => applyOverlapRuleset(button.dataset.overlapRuleset));
+});
+
 // Player icon style (both modes): pucks, or mannequins in 3D /
 // footprints in 2D.
 function refreshPlayerIconButtons() {
@@ -1026,6 +1045,7 @@ function openQuadMenu(x, y) {
   refreshInvertPitchButton();
   refreshPuckSizeButtons();
   refreshPlayerIconButtons();
+  refreshOverlapRulesetButtons();
   renderShortcutsList();
   quadMenu.open(x, y, viewMode === '3d');
 }

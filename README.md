@@ -60,6 +60,9 @@ from a phone on the same Wi-Fi.
    players between pucks and true-scale mannequins (3D) / footprints (2D),
    sized 5'2" / 5'9" / 6'2" (Small / Medium / Large). Mannequins always
    face the net, and overlap checking uses the exact extents of their feet.
+   The same menu switches overlap rules between FIVB (default) and USAV,
+   which still uses the older, stricter foot-position wording (also
+   settable on the Setup page).
 8. **Customize** - visit the Setup page (top-right link) to rename
    players, recolor the court (front-row, back-row, and locked-selection
    highlight colors are separate), adjust fonts/line thickness/player

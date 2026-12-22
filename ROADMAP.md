@@ -762,6 +762,17 @@ stands out clearly against front-row - 2D's equivalent CSS `color-mix`
 darken (80%) was left as-is, since a puck's own lighting/shading already
 reads flatter than a flat SVG fill at the same mix percentage.
 
+**FIVB/USAV overlap ruleset toggle:** USA Volleyball kept the older,
+stricter Rule 7.4.3 foot wording (the front/outside player must have a
+foot strictly closer to the line than the other player's closest foot),
+while FIVB only faults a player whose feet have completely crossed.
+`js/overlapRuleSettings.js` persists the choice (default FIVB); `overlap.js`
+swaps its tolerance (full footprint for FIVB, a tiny negative epsilon for
+USAV) and exposes `getBoundaryLineAnchor` so both renderers' guide/
+violation/clamp lines follow the active ruleset. Switchable from the
+Setup page and the quad-menu View section; the Overlap Results header
+shows the active ruleset. See RULES.md.
+
 ## Phase 4 — Two-Team Support (planned, not started)
 
 Eventually show both teams on court at once (ours + an opponent on the

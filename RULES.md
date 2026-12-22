@@ -25,24 +25,38 @@ Setter and Opposite are opposite each other (3 zones apart: 1&4, 2&5,
 3&6), as are the two Middles and the two Outsides. Defined in
 `INITIAL_ZONE_ROLES` in [js/config.js](js/config.js).
 
-## Overlap rules (FIVB Rule 7.4)
+## Overlap rules (FIVB Rule 7.4, with a USAV option)
 
 - 7.4.1: zone numbering as above.
 - 7.4.2.1: each back-row player must stay further from the net than the
   front-row player in the same column (4/5, 3/6, 2/1).
 - 7.4.2.2: front-row and back-row players must each keep their row's
   left-to-right order (4-3-2 and 5-6-1).
-- 7.4.3: "level with" (tied) positions are legal - ties are not faults.
-  Rule 7.4.3 judges position by foot contact, not a single center point;
-  since our player icons have no feet, we treat each circle's edge as its
-  foot boundary. A player is only in violation once its entire circle has
-  moved completely past the other player's circle - partial overlap
-  (even of the centers) is still legal. This means the tolerance used is
-  a full player diameter, not a near-zero epsilon.
+- 7.4.3 judges position by foot contact, not a single center point;
+  since our player icons have no feet, we treat each circle's edge (or a
+  footprint's extents) as the foot boundary. The wording differs by
+  rulebook, selectable in Setup ("Overlap Rules") or the right-click
+  menu's View section (`js/overlapRuleSettings.js`, default FIVB):
+  - **FIVB** (default): "level with" (tied) positions are legal. A player
+    is only in violation once its entire footprint has moved completely
+    past the other player's - partial overlap (even of the centers) is
+    still legal. The tolerance is a full footprint width/depth.
+  - **USAV**: keeps the older, stricter wording. The front-row player
+    (7.4.3.1) must have part of a foot strictly closer to the center line
+    than the back-row player's closest foot; likewise an outside player
+    (7.4.3.2) must be strictly closer to the sideline than the center
+    player's closest foot. With equal-size footprints this means the
+    anchors must be in strict order: no overlap allowance, and dead-even
+    is a fault. The check uses a 0.5 px epsilon so the "Lock to Legal"
+    clamp can stop just short of a tie.
+  - Limitation: each player is one footprint box, so the casebook's
+    stride cases (feet "between" a teammate's feet) aren't modeled.
 - Implemented in [js/overlap.js](js/overlap.js) and runs automatically
   (no button) any time a player moves. This is grounded directly in the
   rule text above, not derived from the archived reference site
   (`reference/`), which testing showed to be inaccurate.
+- The ruleset is a global preference, not stored in saved setups, so a
+  setup that is legal under FIVB may show a violation under USAV.
 
 ## Libero rules
 

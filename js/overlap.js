@@ -1,23 +1,62 @@
 import { FRONT_ROW, BACK_ROW, FRONT_BACK_PAIRS } from './config.js';
 import { getPlayerExtents } from './playerIconSettings.js';
+import { getOverlapRuleset } from './overlapRuleSettings.js';
 
 // Rule 7.4.3 judges position by foot contact, not a single reference
 // point. A puck has no feet, so its circle edge stands in as the foot
 // boundary; a mannequin uses the exact axis-aligned extents of its
-// staggered feet (see playerIconSettings.js's getPlayerExtents). Either
-// way a player is only in violation once its entire footprint has crossed
-// completely past the other player's (i.e. the two no longer overlap at
-// all in the wrong order). Any partial overlap, even if the anchors are
-// already "swapped", is still legal - hence a tolerance equal to a full
-// footprint width/depth rather than a near-zero epsilon.
-// Functions (not cached consts) so they track the extents live as the
-// icon style/size settings change.
+// staggered feet (see playerIconSettings.js's getPlayerExtents).
+//
+// FIVB: a player is only in violation once its entire footprint has
+// crossed completely past the other player's (i.e. the two no longer
+// overlap at all in the wrong order). Any partial overlap, even if the
+// anchors are already "swapped", is still legal - hence a tolerance equal
+// to a full footprint width/depth rather than a near-zero epsilon.
+//
+// USAV: keeps the older wording, where the front-row (or outside) player
+// must have part of a foot strictly closer to the center line (or
+// sideline) than the other player's closest foot. With both footprints
+// the same size, that means the anchors must be in strict order - no
+// overlap allowance, and a dead-even tie is a fault. The tolerance is a
+// tiny negative epsilon rather than 0 so the "Lock to Legal" clamp can
+// stop a drag just short of a tie instead of exactly on it.
+// Functions (not cached consts) so they track the extents and ruleset
+// live as the icon style/size/ruleset settings change.
+const USAV_STRICT_EPSILON = 0.5;
+
 function toleranceX() {
-  return getPlayerExtents().halfWidth * 2;
+  return getOverlapRuleset() === 'usav' ? -USAV_STRICT_EPSILON : getPlayerExtents().halfWidth * 2;
 }
 
 function toleranceY() {
-  return getPlayerExtents().halfDepth * 2;
+  return getOverlapRuleset() === 'usav' ? -USAV_STRICT_EPSILON : getPlayerExtents().halfDepth * 2;
+}
+
+// Where a boundary line (guide, violation or clamp line) for a pair sits
+// along its axis, given which of the two players is the anchor it hangs
+// off. Both renderers draw through this so the line always matches
+// whichever ruleset checkOverlap is applying. `zoneA`/`zoneB` are the
+// pair's canonical order ([left, right] or [front, back]).
+//  - FIVB: the line marks the edge the other player's far foot must reach.
+//  - USAV: the line marks the near edge of the anchor's feet that the
+//    other player must be strictly beyond - for a left/right pair that's
+//    the outer edge toward whichever sideline the outside player uses.
+export function getBoundaryLineAnchor(zoneA, zoneB, axis, anchorIsA, posA, posB) {
+  const extents = getPlayerExtents();
+  const anchorPos = anchorIsA ? posA : posB;
+
+  if (getOverlapRuleset() === 'usav') {
+    if (axis === 'vertical') {
+      return anchorPos.y - extents.halfDepth;
+    }
+    const outsideIsA = zoneB === FRONT_ROW[1] || zoneB === BACK_ROW[1];
+    return anchorPos.x + (outsideIsA ? -extents.halfWidth : extents.halfWidth);
+  }
+
+  if (axis === 'horizontal') {
+    return anchorIsA ? posA.x - extents.halfWidth : posB.x + extents.halfWidth;
+  }
+  return anchorIsA ? posA.y - extents.halfDepth : posB.y + extents.halfDepth;
 }
 
 function pairs(row) {
@@ -30,17 +69,19 @@ function pairs(row) {
 
 const LEFT_RIGHT_CHECKS = [...pairs(FRONT_ROW), ...pairs(BACK_ROW)];
 
-// Implements FIVB Rule 7.4 (positional overlap), not the reference site's
+// Implements Rule 7.4 (positional overlap) under either the FIVB or USAV
+// rulebook (see overlapRuleSettings.js), not the reference site's
 // per-system logic which testing showed to be inaccurate:
 //  - 7.4.1: zones 4/3/2 are the front row, 5/6/1 are the back row
 //  - 7.4.2.1 (front/back): each back-row player must stay further from the
 //    net than the front-row player in the same column (4/5, 3/6, 2/1)
 //  - 7.4.2.2 (left/right): front-row and back-row players must each keep
 //    their row's left-to-right order (4-3-2 and 5-6-1)
-//  - 7.4.3 judges position by foot contact: "level with" is legal, and
-//    (per our footprint-extents model above) a player is only out of position
-//    once it has moved completely past the other player, not merely when
-//    its center has.
+//  - 7.4.3 judges position by foot contact. FIVB: "level with" is legal,
+//    and (per our footprint-extents model above) a player is only out of
+//    position once it has moved completely past the other player, not
+//    merely when its center has. USAV: strictly closer is required, so a
+//    tie is a fault.
 //
 // `positionsByZone` is `{ zone: { x, y, role } }` for the current on-court
 // layout only - callers should exclude any benched player (e.g. someone

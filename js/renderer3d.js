@@ -31,7 +31,8 @@ import { getLabelScaleMode3D, saveLabelScaleMode3D } from './labelScaleSettings.
 import { getViewCubeSize3D, saveViewCubeSize3D } from './viewCubeSizeSettings.js';
 import { getInvertPitch3D, saveInvertPitch3D } from './firstPersonSettings.js';
 import { getPuckRadius } from './puckSizeSettings.js';
-import { getPlayerExtents, getPlayerIcon, getMannequinSpec } from './playerIconSettings.js';
+import { getPlayerIcon, getMannequinSpec } from './playerIconSettings.js';
+import { getBoundaryLineAnchor } from './overlap.js';
 import { Player3D, PLAYER_RADIUS_3D, PUCK_HEIGHT, setPlayerRadius3D } from './player3d.js';
 import { createDoubleTapDetector } from './doubleTap.js';
 
@@ -1138,10 +1139,7 @@ export function createCourtRenderer3D(mountEl, viewCubeWrapEl, initialCameraStat
       };
       anchorIsA = displacement(posA, zoneA) <= displacement(posB, zoneB);
     }
-    const extents = getPlayerExtents();
-    const anchor = axis === 'horizontal'
-      ? (anchorIsA ? posA.x - extents.halfWidth : posB.x + extents.halfWidth)
-      : (anchorIsA ? posA.y - extents.halfDepth : posB.y + extents.halfDepth);
+    const anchor = getBoundaryLineAnchor(zoneA, zoneB, axis, anchorIsA, posA, posB);
     const line = addFatLine(boundaryLinePoints(axis, anchor), isViolation ? violationColor : guideColor, {
       dashed: true,
       linewidth: isViolation ? lineSettings.violationLineWidth : lineSettings.guideLineWidth,
