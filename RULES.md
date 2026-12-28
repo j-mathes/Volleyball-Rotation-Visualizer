@@ -65,7 +65,9 @@ Setter and Opposite are opposite each other (3 zones apart: 1&4, 2&5,
 - The Libero may only replace a **back-row** player (zones 5, 6, 1).
 - Only one replacement can be active at a time.
 - If a rotation would carry the replaced player into the front row, the
-  Libero automatically swaps off *before* the rotation happens.
+  Libero automatically swaps off *before* the rotation happens. The
+  returning player takes the Libero's current court position (not where
+  it stood when it was first replaced) and rotates from there.
 - The Libero is excluded from the overlap check while on the bench; only
   the current on-court occupant of each zone is checked.
 - UI flow: click "Swap In Libero" -> click a highlighted back-row player

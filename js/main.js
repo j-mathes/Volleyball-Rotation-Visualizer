@@ -121,12 +121,7 @@ const rotationState = new RotationState();
 
 // Role of the on-court player the Libero is currently replacing, or
 // null if the Libero is on the bench. Only ever a back-row role.
-// `replacedRolePosition` remembers exactly where that player was
-// standing at the moment of swap-in (which may differ from its zone's
-// default position, e.g. if it had been dragged) - `player.x`/`.y`
-// can't be read back later for this since swapLiberoOn immediately
-// animates that player to the bench, overwriting its position.
-const liberoState = { replacedRole: null, replacedRolePosition: null };
+const liberoState = { replacedRole: null };
 
 // True while the swap button is waiting for the user to click a back-row
 // player to complete a swap-in.
@@ -446,7 +441,6 @@ async function applyState(state, { animate = false, duration = 600 } = {}) {
   setAwaitingSelection(false);
   rotationState.zoneToRole = { ...state.zoneToRole };
   liberoState.replacedRole = state.liberoReplacedRole || null;
-  liberoState.replacedRolePosition = null;
   const benched = benchedRole();
   const animations = [];
   for (const [role, player] of Object.entries(playersByRole)) {
@@ -525,13 +519,11 @@ function setAwaitingSelection(active) {
 // Swaps the Libero onto the court for `role`. The outgoing player leaves
 // the court first so the court never shows more than 6 players at once.
 // The Libero takes over wherever that player CURRENTLY stands (not its
-// zone's default position, in case it had been dragged) - `role`'s exact
-// spot is remembered in `liberoState.replacedRolePosition` so swapLiberoOff
-// can later put it back exactly there too.
+// zone's default position, in case it had been dragged). swapLiberoOff
+// later returns the player to wherever the Libero is standing then.
 async function swapLiberoOn(role) {
   clearHighlights();
   const { x, y } = playersByRole[role];
-  liberoState.replacedRolePosition = { x, y };
   const replacedPos = renderer.benchPositionReplaced();
   renderer.moveToBench(playersByRole[role]);
   await playersByRole[role].animateTo(replacedPos.x, replacedPos.y, 500);
@@ -542,25 +534,25 @@ async function swapLiberoOn(role) {
   runOverlapCheck();
 }
 
-// Swaps the Libero off the court, returning the player it replaced to
-// exactly where it stood before being benched (see swapLiberoOn) - falls
-// back to the zone's default position if that wasn't recorded (e.g.
-// right after loading a saved setup that was already mid-swap). Also
-// used automatically when that player is about to rotate to the front row.
+// Swaps the Libero off the court. The returning player takes over exactly
+// where the Libero currently stands (wherever it was last positioned,
+// including after rotations or drags), not where the player stood when
+// it was first replaced. Also used automatically when that player is
+// about to rotate to the front row - it then rotates from the Libero's
+// spot.
 async function swapLiberoOff() {
   const role = liberoState.replacedRole;
   if (!role) {
     return;
   }
   clearHighlights();
-  const { x, y } = liberoState.replacedRolePosition || ZONE_POSITIONS[rotationState.zoneOfRole(role)];
+  const { x, y } = playersByRole.L;
   const benchPos = renderer.benchPosition();
   renderer.moveToBench(playersByRole.L);
   await playersByRole.L.animateTo(benchPos.x, benchPos.y, 500);
   renderer.moveToCourt(playersByRole[role]);
   await playersByRole[role].animateTo(x, y, 500);
   liberoState.replacedRole = null;
-  liberoState.replacedRolePosition = null;
   refreshLiberoButtonLabel();
   runOverlapCheck();
 }
@@ -590,7 +582,6 @@ qmRotateCcwBtn.addEventListener('click', () => rotate(-1));
 function resetToBasePositions() {
   setAwaitingSelection(false);
   liberoState.replacedRole = null;
-  liberoState.replacedRolePosition = null;
   refreshLiberoButtonLabel();
   snapAllToZonePositions();
 }
